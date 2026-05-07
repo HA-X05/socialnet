@@ -33,4 +33,9 @@ function checkLogin() {
         exit();
     }
 }
+
+// Helper function to check if user is admin
+function isAdmin() {
+    return isset($_SESSION['role']) && $_SESSION['role'] === 'admin';
+}
 ?>

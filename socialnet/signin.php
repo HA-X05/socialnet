@@ -11,16 +11,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $error = "Please enter both username and password.";
     } else {
         try {
-            $stmt = $pdo->prepare("SELECT id, username, fullname, password FROM account WHERE username = ?");
+            $stmt = $pdo->prepare("SELECT id, username, fullname, password, role, status FROM account WHERE username = ?");
             $stmt->execute([$username]);
             $user = $stmt->fetch();
 
             if ($user && password_verify($password, $user['password'])) {
-                $_SESSION['user_id'] = $user['id'];
-                $_SESSION['username'] = $user['username'];
-                $_SESSION['fullname'] = $user['fullname'];
-                header("Location: /socialnet/index.php");
-                exit();
+                if ($user['status'] !== 'active') {
+                    if ($user['status'] === 'pending') {
+                        $error = "Your account is pending approval by an administrator.";
+                    } else {
+                        $error = "Your account has been suspended. Please contact support.";
+                    }
+                } else {
+                    $_SESSION['user_id'] = $user['id'];
+                    $_SESSION['username'] = $user['username'];
+                    $_SESSION['fullname'] = $user['fullname'];
+                    $_SESSION['role'] = $user['role'];
+                    header("Location: /socialnet/index.php");
+                    exit();
+                }
             } else {
                 $error = "Invalid username or password.";
             }
@@ -64,7 +73,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             
             <div style="margin-top: 1.5rem; text-align: center; font-size: 0.9rem;">
                 <span style="color: var(--text-dim);">Need an account?</span>
-                <a href="/admin/newuser.php" style="color: var(--primary); text-decoration: none; font-weight: 600;">Contact Admin</a>
+                <a href="/socialnet/signup.php" style="color: var(--primary); text-decoration: none; font-weight: 600;">Sign Up</a>
             </div>
         </div>
     </div>

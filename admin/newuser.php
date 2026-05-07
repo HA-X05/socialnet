@@ -20,9 +20,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($stmt->fetch()) {
                 $error = "Username already exists.";
             } else {
+                $role = $_POST['role'] ?? 'user';
+                $status = $_POST['status'] ?? 'pending';
                 $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
-                $stmt = $pdo->prepare("INSERT INTO account (username, fullname, password, description) VALUES (?, ?, ?, ?)");
-                $stmt->execute([$username, $fullname, $hashedPassword, $description]);
+                $stmt = $pdo->prepare("INSERT INTO account (username, fullname, password, description, role, status) VALUES (?, ?, ?, ?, ?, ?)");
+                $stmt->execute([$username, $fullname, $hashedPassword, $description, $role, $status]);
                 $message = "User created successfully!";
             }
         } catch (Exception $e) {
@@ -68,7 +70,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 </div>
                 <div class="form-group">
                     <label>Description</label>
-                    <textarea name="description" rows="4" placeholder="Brief bio..."></textarea>
+                    <textarea name="description" rows="3" placeholder="Brief bio..."></textarea>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <div class="form-group">
+                        <label>Role</label>
+                        <select name="role">
+                            <option value="user">User</option>
+                            <option value="admin">Admin</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Initial Status</label>
+                        <select name="status">
+                            <option value="pending">Pending Approval</option>
+                            <option value="active">Active (Auto-approve)</option>
+                        </select>
+                    </div>
                 </div>
                 <button type="submit">Create User</button>
             </form>
