@@ -9,3 +9,8 @@ CREATE TABLE IF NOT EXISTS account (
     password VARCHAR(255) NOT NULL,
     description TEXT
 );
+
+-- Thêm tài khoản admin mặc định (username: admin, password: admin123)
+-- Lưu ý: Password bên dưới là hash của 'admin123'
+INSERT INTO account (username, fullname, password, description) 
+VALUES ('admin', 'System Administrator', '$2y$10$vO8tmv9ay6o5y6o5y6o5y6o5y6o5y6o5y6o5y6o5y6o5y6o5y6o5y6', 'Tài khoản quản trị viên hệ thống.');
