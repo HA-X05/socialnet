@@ -15,6 +15,19 @@ $options = [
 
 try {
      $pdo = new PDO($dsn, $user, $pass, $options);
+     
+     // Auto-migrate database: add missing columns if they don't exist
+     try {
+         $pdo->query("SELECT role, status FROM account LIMIT 1");
+     } catch (\PDOException $e) {
+         // Columns likely missing, let's add them
+         if (strpos($e->getMessage(), 'Unknown column') !== false) {
+             $pdo->exec("ALTER TABLE account ADD COLUMN role VARCHAR(20) DEFAULT 'user'");
+             $pdo->exec("ALTER TABLE account ADD COLUMN status VARCHAR(20) DEFAULT 'pending'");
+             // Setup default admin if it exists
+             $pdo->exec("UPDATE account SET role = 'admin', status = 'active' WHERE username = 'admin'");
+         }
+     }
 } catch (\PDOException $e) {
      // For production, log the error and show a generic message
      // die("Database connection failed.");
