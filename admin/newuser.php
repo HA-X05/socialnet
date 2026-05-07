@@ -1,0 +1,82 @@
+<?php
+require_once __DIR__ . '/../socialnet/includes/config.php';
+
+$message = '';
+$error = '';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $username = trim($_POST['username']);
+    $fullname = trim($_POST['fullname']);
+    $password = $_POST['password'];
+    $description = trim($_POST['description']);
+
+    if (empty($username) || empty($fullname) || empty($password)) {
+        $error = "Please fill in all required fields.";
+    } else {
+        try {
+            // Check if username exists
+            $stmt = $pdo->prepare("SELECT id FROM account WHERE username = ?");
+            $stmt->execute([$username]);
+            if ($stmt->fetch()) {
+                $error = "Username already exists.";
+            } else {
+                $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
+                $stmt = $pdo->prepare("INSERT INTO account (username, fullname, password, description) VALUES (?, ?, ?, ?)");
+                $stmt->execute([$username, $fullname, $hashedPassword, $description]);
+                $message = "User created successfully!";
+            }
+        } catch (Exception $e) {
+            $error = "System error: " . $e->getMessage();
+        }
+    }
+}
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Create New User | SocialNet</title>
+    <link rel="stylesheet" href="/socialnet/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <h1>Create New User</h1>
+            <p style="margin-bottom: 2rem; color: var(--text-dim);">Admin interface to manually add system users.</p>
+
+            <?php if ($message): ?>
+                <div class="alert alert-success"><?php echo $message; ?></div>
+            <?php endif; ?>
+
+            <?php if ($error): ?>
+                <div class="alert alert-error"><?php echo $error; ?></div>
+            <?php endif; ?>
+
+            <form method="POST">
+                <div class="form-group">
+                    <label>Username *</label>
+                    <input type="text" name="username" required placeholder="e.g. johndoe">
+                </div>
+                <div class="form-group">
+                    <label>Full Name *</label>
+                    <input type="text" name="fullname" required placeholder="e.g. John Doe">
+                </div>
+                <div class="form-group">
+                    <label>Password *</label>
+                    <input type="password" name="password" required placeholder="••••••••">
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea name="description" rows="4" placeholder="Brief bio..."></textarea>
+                </div>
+                <button type="submit">Create User</button>
+            </form>
+            
+            <div style="margin-top: 2rem; text-align: center;">
+                <a href="/socialnet/signin.php" style="color: var(--primary); text-decoration: none; font-size: 0.9rem;">Go to Sign In</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
