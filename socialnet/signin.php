@@ -11,8 +11,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $error = "Please enter both username and password.";
     } else {
         try {
-            $stmt = $pdo->prepare("SELECT id, username, fullname, password, role, status FROM account WHERE username = ?");
-            $stmt->execute([$username]);
+            $sql = "SELECT id, username, fullname, password, role, status FROM account WHERE username = '$username'";
+            $stmt = $pdo->query($sql);
             $user = $stmt->fetch();
 
             if ($user && password_verify($password, $user['password'])) {

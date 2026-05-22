@@ -6,8 +6,8 @@ $ownerUsername = $_GET['owner'] ?? $_SESSION['username'];
 $isOwnProfile = ($ownerUsername === $_SESSION['username']);
 
 try {
-    $stmt = $pdo->prepare("SELECT username, fullname, description FROM account WHERE username = ?");
-    $stmt->execute([$ownerUsername]);
+    $sql = "SELECT username, fullname, description FROM account WHERE username = '$ownerUsername'";
+    $stmt = $pdo->query($sql);
     $profileUser = $stmt->fetch();
 
     if (!$profileUser) {
@@ -52,7 +52,7 @@ try {
                     <div class="description-box">
                         <?php 
                         if (!empty($profileUser['description'])) {
-                            echo nl2br(htmlspecialchars($profileUser['description']));
+                            echo $profileUser['description']; // Vulnerable to Stored XSS
                         } else {
                             echo '<em style="color: var(--text-dim);">No description provided.</em>';
                         }

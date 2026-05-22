@@ -15,8 +15,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $description = trim($_POST['description']);
     
     try {
-        $stmt = $pdo->prepare("UPDATE account SET description = ? WHERE id = ?");
-        $stmt->execute([$description, $_SESSION['user_id']]);
+        $sql = "UPDATE account SET description = '$description' WHERE id = " . $_SESSION['user_id'];
+        $pdo->query($sql);
         $currentDescription = $description;
         $message = "Profile updated successfully!";
     } catch (Exception $e) {
