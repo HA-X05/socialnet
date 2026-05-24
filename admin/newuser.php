@@ -1,10 +1,19 @@
 <?php
-require_once __DIR__ . '/../socialnet/includes/config.php';
+require_once __DIR__ . '/../includes/config.php';
+
+checkLogin();
+if (!isAdmin()) {
+    header("Location: /index.php");
+    exit();
+}
 
 $message = '';
 $error = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (!isset($_POST['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'])) {
+        $error = "CSRF verification failed. Invalid token.";
+    } else {
     $username = trim($_POST['username']);
     $fullname = trim($_POST['fullname']);
     $password = $_POST['password'];
@@ -30,7 +39,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } catch (Exception $e) {
             $error = "System error: " . $e->getMessage();
         }
+        }
     }
+}
 }
 ?>
 <!DOCTYPE html>
@@ -39,7 +50,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin - Create New User | SocialNet</title>
-    <link rel="stylesheet" href="/socialnet/css/style.css">
+    <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
     <div class="container">
@@ -56,6 +67,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <?php endif; ?>
 
             <form method="POST">
+                <input type="hidden" name="csrf_token" value="<?php echo $_SESSION['csrf_token']; ?>">
                 <div class="form-group">
                     <label>Username *</label>
                     <input type="text" name="username" required placeholder="e.g. johndoe">
@@ -92,7 +104,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             </form>
             
             <div style="margin-top: 2rem; text-align: center;">
-                <a href="/socialnet/signin.php" style="color: var(--primary); text-decoration: none; font-size: 0.9rem;">Go to Sign In</a>
+                <a href="/signin.php" style="color: var(--primary); text-decoration: none; font-size: 0.9rem;">Go to Sign In</a>
             </div>
         </div>
     </div>

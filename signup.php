@@ -35,7 +35,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sign Up | SocialNet</title>
-    <link rel="stylesheet" href="/socialnet/css/style.css">
+    <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
     <div class="container" style="max-width: 450px;">
@@ -73,7 +73,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             
             <div style="margin-top: 1.5rem; text-align: center; font-size: 0.9rem;">
                 <span style="color: var(--text-dim);">Already have an account?</span>
-                <a href="/socialnet/signin.php" style="color: var(--primary); text-decoration: none; font-weight: 600;">Sign In</a>
+                <a href="/signin.php" style="color: var(--primary); text-decoration: none; font-weight: 600;">Sign In</a>
             </div>
         </div>
     </div>

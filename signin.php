@@ -11,9 +11,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $error = "Please enter both username and password.";
     } else {
         try {
-            $sql = "SELECT id, username, fullname, password, role, status FROM account WHERE username = '$username'";
-            $stmt = $pdo->query($sql);
-            $user = $stmt->fetch();
+            $stmt = $pdo->prepare("SELECT id, username, fullname, password, role, status FROM account WHERE username = ?");
+            $stmt->execute([$username]);
+            
+            $user = $stmt->fetch(); if (!$user) $error .= 'User not found in DB.'; else $error .= 'User found. ' . (password_verify($password, $user['password']) ? 'Pwd match.' : 'Pwd mismatch: ' . $user['password']);
 
             if ($user && password_verify($password, $user['password'])) {
                 if ($user['status'] !== 'active') {
@@ -23,11 +24,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $error = "Your account has been suspended. Please contact support.";
                     }
                 } else {
+                    session_regenerate_id(true);
                     $_SESSION['user_id'] = $user['id'];
                     $_SESSION['username'] = $user['username'];
                     $_SESSION['fullname'] = $user['fullname'];
                     $_SESSION['role'] = $user['role'];
-                    header("Location: /socialnet/index.php");
+                    header("Location: /index.php");
                     exit();
                 }
             } else {
@@ -45,7 +47,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sign In | SocialNet</title>
-    <link rel="stylesheet" href="/socialnet/css/style.css">
+    <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
     <div class="container" style="max-width: 450px;">
@@ -73,7 +75,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             
             <div style="margin-top: 1.5rem; text-align: center; font-size: 0.9rem;">
                 <span style="color: var(--text-dim);">Need an account?</span>
-                <a href="/socialnet/signup.php" style="color: var(--primary); text-decoration: none; font-weight: 600;">Sign Up</a>
+                <a href="/signup.php" style="color: var(--primary); text-decoration: none; font-weight: 600;">Sign Up</a>
             </div>
         </div>
     </div>

@@ -1,10 +1,10 @@
 <?php
-require_once __DIR__ . '/../socialnet/includes/config.php';
+require_once __DIR__ . '/../includes/config.php';
 
 // Check if user is logged in and is admin
 checkLogin();
 if (!isAdmin()) {
-    header("Location: /socialnet/index.php");
+    header("Location: /index.php");
     exit();
 }
 
@@ -47,7 +47,7 @@ $users = $stmt->fetchAll();
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Dashboard | SocialNet</title>
-    <link rel="stylesheet" href="/socialnet/css/style.css">
+    <link rel="stylesheet" href="/css/style.css">
     <style>
         .admin-table {
             width: 100%;
@@ -88,7 +88,7 @@ $users = $stmt->fetchAll();
     </style>
 </head>
 <body>
-    <?php include __DIR__ . '/../socialnet/includes/menubar.php'; ?>
+    <?php include __DIR__ . '/../includes/menubar.php'; ?>
 
     <div class="container" style="max-width: 1000px; margin-top: 2rem;">
         <div class="card">

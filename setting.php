@@ -15,8 +15,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $description = trim($_POST['description']);
     
     try {
-        $sql = "UPDATE account SET description = '$description' WHERE id = " . $_SESSION['user_id'];
-        $pdo->query($sql);
+        $stmt = $pdo->prepare("UPDATE account SET description = ? WHERE id = ?");
+        $stmt->execute([$description, $_SESSION['user_id']]);
+        
         $currentDescription = $description;
         $message = "Profile updated successfully!";
     } catch (Exception $e) {
@@ -30,7 +31,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Settings | SocialNet</title>
-    <link rel="stylesheet" href="/socialnet/css/style.css">
+    <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
     <?php include 'includes/menubar.php'; ?>
